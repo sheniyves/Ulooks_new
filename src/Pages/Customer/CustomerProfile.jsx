@@ -34,7 +34,7 @@ const CustomerProfile = () => {
       className="pb-[8rem] pt-6 relative bg-[#e7cbfb] min-h-screen"
     >
       <ConatinerWidth>
-        <Sidebar />
+        <Sidebar  />
         <Navbar />
         <PageTransition>
           <div className="flex items-center justify-between max-w-full xl:max-w-[75%] ">
@@ -45,7 +45,7 @@ const CustomerProfile = () => {
               <div className="  flex flex-col md:flex-col items-center justify-center w-full max-w-full lg:max-w-[20.56rem]  ml-0 lg:ml-10 ">
                 <div className="relative ">
                   <img
-                    src={data?.profile_picture_url || profile}
+                    src={data?.profile_picture_url ?? profile}
                     alt="profile picture"
                     className="w-[8.75rem] h-[8.75rem] object-cover rounded-full border-2 border-gold"
                   />

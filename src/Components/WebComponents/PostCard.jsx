@@ -18,7 +18,7 @@ import { useDynamicScreen } from "../../Utils/screenWidth";
 
 const PostCard = ({ item, isActive, onNavigate }) => {
   const dynamicScreen = useDynamicScreen();
-
+console.log({item})
   const mediaList = item?.media || [];
   const [index, setIndex] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -146,7 +146,7 @@ const PostCard = ({ item, isActive, onNavigate }) => {
 
   return (
     <>
-      <div className="relative  w-full h-screen snap-start snap-always">
+      <div className="relative   w-full h-screen snap-start snap-always">
         {/* MEDIA */}
         <div
           {...(hasMultiple && {
@@ -189,7 +189,7 @@ const PostCard = ({ item, isActive, onNavigate }) => {
                       if (el) videoRefs.current[i] = el;
                     }}
                     src={media.url}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full ${dynamicScreen < 1024?"object-contain":"object-cover" } `}
                     loop
                     playsInline
                     draggable={false}
@@ -197,7 +197,7 @@ const PostCard = ({ item, isActive, onNavigate }) => {
                 ) : (
                   <img
                     src={media.url}
-                    className="w-full h-full object-cover"
+                      className={`w-full h-full ${dynamicScreen < 1024?"object-contain":"object-cover" } `}
                     alt=""
                     draggable={false}
                   />
@@ -364,7 +364,7 @@ const PostCard = ({ item, isActive, onNavigate }) => {
         </div>
 
         {/* ACTION BUTTONS - Right Side */}
-        <div className="absolute right-3 bottom-[8.5rem]  flex flex-col items-center gap-4 z-30">
+        <div className={`absolute right-3 bottom-[8.5rem]  flex flex-col items-center gap-4 z-3`}>
           {/* Like Button */}
           <div className="flex flex-col items-center">
             <IconButton

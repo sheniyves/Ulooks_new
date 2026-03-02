@@ -13,7 +13,7 @@ const RisingStarsRows = ({ data }) => {
           className="w-[6.5rem] h-[6.5rem]  flex-shrink-0 object-cover object-center rounded-md"
         />
         <div className="text-left">
-          <h2 className="font-fashion truncate line-clamp-2 max-w-[30ch] font-semibold text-darkPurple">
+          <h2 className="font-fashion truncate line-clamp-2 max-w-[30ch] font-semibold text-darkPurple text-lg">
             {data?.service_name
               ? data.service_name.charAt(0).toUpperCase() +
                 data.service_name.slice(1)

@@ -39,6 +39,7 @@ const InspoTabs = ({ value, onSelect }) => {
                 allowScrollButtonsMobile
                 sx={{
                   px: "1rem",
+                  color:"white",
                   whiteSpace: "nowrap",
                   "& .MuiTabs-flexContainer": {
                     alignItems: "center",

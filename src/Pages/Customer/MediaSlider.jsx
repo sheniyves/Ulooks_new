@@ -12,22 +12,21 @@ const MediaSlider = ({
   onDeleteFile,
   musicSelectorRef,
 }) => {
+  const slideable = previewFiles.length > 1;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [selectedMusic, setSelectedMusic] = useState(null);
-  const [prvFiles, setPrvFiles] = useState( []);
+  const [prvFiles, setPrvFiles] = useState([]);
   const [tags, setTags] = useState([]);
 
-  // Reset currentIndex if it's out of bounds
-  console.log({ previewFiles });
+  const handleRemoveFile = (id) => {
+    if (previewFiles.length === 0) return;
+    onDeleteFile?.(id);
+    if (currentIndex >= previewFiles.length - 1 && currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+    }
+  };
 
-const handleRemoveFile = (id) => {
-  if (previewFiles.length === 0) return;
-  onDeleteFile?.(id);
-  if (currentIndex >= previewFiles.length - 1 && currentIndex > 0) {
-    setCurrentIndex(currentIndex - 1);
-  }
-};
   useEffect(() => {
     if (currentIndex >= previewFiles.length && previewFiles.length > 0) {
       setCurrentIndex(previewFiles.length - 1);
@@ -55,7 +54,6 @@ const handleRemoveFile = (id) => {
     );
   }
 
-  // Safety check - if currentIndex is out of bounds, show loading
   if (!previewFiles[currentIndex]) {
     return (
       <div className="w-full h-96 bg-gray-100 rounded-xl flex items-center justify-center">
@@ -100,18 +98,20 @@ const handleRemoveFile = (id) => {
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 },
             }}
-            drag="x"
+            drag={slideable ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={1}
-            onDragEnd={(e, { offset, velocity }) => {
-              const swipe = swipePower(offset.x, velocity.x);
-
-              if (swipe < -swipeConfidenceThreshold) {
-                paginate(1);
-              } else if (swipe > swipeConfidenceThreshold) {
-                paginate(-1);
-              }
-            }}
+            dragElastic={0}
+            dragMomentum={false}
+            onDragEnd={
+              slideable
+                ? (e, { offset, velocity }) => {
+                    const swipe = swipePower(offset.x, velocity.x);
+                    if (swipe < -swipeConfidenceThreshold) paginate(1);
+                    else if (swipe > swipeConfidenceThreshold) paginate(-1);
+                  }
+                : undefined
+            }
+            style={{ touchAction: slideable ? "pan-y" : "none", x: 0 }}
             className="absolute w-full h-full"
           >
             {previewFiles[currentIndex].file.type.startsWith("video") ? (
@@ -133,10 +133,12 @@ const handleRemoveFile = (id) => {
 
         {/* Top Right Action Buttons */}
         <div className="absolute top-4 right-4 z-[10] flex flex-col items-end gap-2">
-          {/* Counter */}
-          <div className="bg-black/60 shadow-lg text-white px-3 py-1 rounded-full text-sm text-center">
-            {currentIndex + 1} / {previewFiles.length}
-          </div>
+          {/* Counter — only when multiple files */}
+          {slideable && (
+            <div className="bg-black/60 shadow-lg text-white px-3 py-1 rounded-full text-sm text-center">
+              {currentIndex + 1} / {previewFiles.length}
+            </div>
+          )}
 
           {/* Add Music Button */}
           <IconButton
@@ -167,14 +169,14 @@ const handleRemoveFile = (id) => {
           </IconButton>
 
           <IconButton
-             onClick={() => handleRemoveFile(previewFiles[currentIndex].id)}
+            onClick={() => handleRemoveFile(previewFiles[currentIndex].id)}
             className="bg-black/60 hover:bg-black/80 w-9 h-9 rounded-full flex items-center justify-center"
             sx={{
               backgroundColor: "rgba(0, 0, 0, 0.6)",
               "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.8)" },
               padding: "8px",
             }}
-            aria-label="Tag people"
+            aria-label="Remove file"
           >
             <CloseIcon sx={{ color: "white", fontSize: 20 }} />
           </IconButton>
@@ -223,8 +225,8 @@ const handleRemoveFile = (id) => {
           </div>
         )}
 
-        {/* Navigation Arrows */}
-        {currentIndex > 0 && (
+        {/* Navigation Arrows — only when multiple files */}
+        {slideable && currentIndex > 0 && (
           <button
             onClick={() => paginate(-1)}
             className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all"
@@ -246,7 +248,7 @@ const handleRemoveFile = (id) => {
           </button>
         )}
 
-        {currentIndex < previewFiles.length - 1 && (
+        {slideable && currentIndex < previewFiles.length - 1 && (
           <button
             onClick={() => paginate(1)}
             className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all"
@@ -269,8 +271,8 @@ const handleRemoveFile = (id) => {
         )}
       </div>
 
-      {/* Dot Indicators */}
-      {previewFiles.length > 1 && (
+      {/* Dot Indicators — only when multiple files */}
+      {slideable && (
         <div className="flex justify-center gap-2 mt-4">
           {previewFiles.map((_, index) => (
             <button

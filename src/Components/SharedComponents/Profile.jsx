@@ -13,7 +13,7 @@ const Profile = ({ to, name, type, profile }) => {
     >
       <Link to={to}>
         <div className="flex items-center gap-2 cursor-pointer">
-          <Avatar src={profile || defaultProfile} alt="profile icon" />
+          <Avatar src={profile || defaultProfile} alt="profile icon" className="border-2 border-purple" />
           <div>
             <p className="text-sm text-darkerPurple capitalize font-bold whitespace-nowrap ">
               {name}

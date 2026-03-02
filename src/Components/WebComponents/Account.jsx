@@ -130,6 +130,7 @@ const Account = ({ drawerRef, data, isProfilePending }) => {
           profilePicture={data?.profile_picture_url}
           isProfilePending={isProfilePending}
           drawerRef={drawerRef}
+
         />
         <div className="text-center">
           <h2 className="font-fashion capitalize mt-4 mb-2 font-bold  text-[1.75rem] text-[#6A0DAD]">
@@ -221,7 +222,6 @@ const Account = ({ drawerRef, data, isProfilePending }) => {
           <ActionButton
             type="submit"
             disabled={status === "loading"}
-            padding="1rem"
             sx={{
               ...style,
               width: "100%",

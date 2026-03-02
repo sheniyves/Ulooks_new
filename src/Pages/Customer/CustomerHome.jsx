@@ -22,7 +22,7 @@ import MobileLocation from "../../Components/SharedComponents/MobileLocation";
 import { getFromLocalStorage } from "../../Utils/presistStorage";
 import { useQueryFn } from "../../../hooks/queryFn";
 import { getRisingStars } from "../../api/services";
-import { getNotifications } from "../../api/notifications";
+import arrowRight from "../../assets/Images/arrowRight.svg"
 const CustomerHome = () => {
   const navigate = useNavigate();
   const { name } = getFromLocalStorage("customerData", "User");
@@ -51,7 +51,7 @@ const CustomerHome = () => {
   return (
     <div className="pb-[8rem] relative  ">
       <ConatinerWidth>
-        <Sidebar />
+        <Sidebar  />
         <Navbar />
         {/* <Notification dialogRef={dialogRef} notifications={notifications?.data } /> */}
         <div className=" mt-4 lg:mt-[8.5rem]" />
@@ -89,8 +89,10 @@ const CustomerHome = () => {
                 </p>
               </Link>
             </div>
+            <div className="relative fadeout-horizontal">
+
             <ul
-              className=" flex cursor-grab items-center overflow-x-scroll gap-4 mt-4 "
+              className=" flex   cursor-grab items-center overflow-x-scroll gap-4 mt-4 "
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {data?.data?.map((service) => (
@@ -102,6 +104,8 @@ const CustomerHome = () => {
                 />
               ))}
             </ul>
+              <img src={arrowRight} alt="arrow right" className="absolute -right-7 top-1/2 -translate-y-9 " />
+            </div>
             {selectedService && (
               <SelectModal
                 setSelectedService={setSelectedService}
@@ -109,9 +113,12 @@ const CustomerHome = () => {
               />
             )}
 
-            <p className="text-sm cursor-pointer underline text-center text-purple mt-12" onClick={howUlooksWorks}>
-              How Ulooks works
+            <div className="mt-12 text-center">
+              
+            <p className="text-sm cursor-pointer w-fit inline underline text-center text-purple " onClick={howUlooksWorks}>
+              Important things to know about ulooks
             </p>
+</div>
             {/* <AlertDialogSlide/> */}
 
             {/* <CompletedService

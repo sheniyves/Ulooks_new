@@ -96,20 +96,19 @@ const CreatePost = () => {
     );
 
     if (hasImages) {
-      previewFiles
-        .filter((pf) => pf.file.type.startsWith("image/"))
-        .forEach((pf) => {
-          formData.append("images", pf.file);
-        });
+      const imageFiles = previewFiles.filter((pf) =>
+        pf.file.type.startsWith("image/"),
+      );
+      const fieldName = imageFiles.length > 1 ? "images" : "image";
+      imageFiles.forEach((pf) => formData.append(fieldName, pf.file));
     }
 
     if (hasVideo) {
-      const videoFile = previewFiles.find((pf) =>
+      const videoFiles = previewFiles.filter((pf) =>
         pf.file.type.startsWith("video/"),
       );
-      if (videoFile) {
-        formData.append("video", videoFile.file);
-      }
+      const fieldName = videoFiles.length > 1 ? "videos" : "video";
+      videoFiles.forEach((pf) => formData.append(fieldName, pf.file));
     }
 
     if (data?.caption && data.caption.trim()) {
@@ -216,7 +215,9 @@ const CreatePost = () => {
       audioRef.current.pause();
       setIsAudioPlaying(false);
     } else {
-      audioRef.current.play().catch((err) => console.error("Play failed:", err));
+      audioRef.current
+        .play()
+        .catch((err) => console.error("Play failed:", err));
       setIsAudioPlaying(true);
     }
   };

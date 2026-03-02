@@ -120,12 +120,11 @@ const InfiniteVideoScroll = ({ uploadRefDialog }) => {
         <p className="font-urbanist text-lg">No posts found.</p>
       </div>
     );
-  console.log({ activeIndex, posts });
-  
+
   return (
     <div
       ref={containerRef}
-      className="h-screen overflow-y-scroll snap-y snap-mandatory scroll-smooth"
+      className="h-screen  bg-black/95 overflow-y-scroll snap-y snap-mandatory scroll-smooth"
       style={{
         scrollbarWidth: "none",
         msOverflowStyle: "none",
@@ -138,15 +137,15 @@ const InfiniteVideoScroll = ({ uploadRefDialog }) => {
       `}</style>
 
       {posts.map((item, idx) => {
-        console.log( {idx})
-        return <PostCard
-          key={item.id}
-          item={item}
-          isActive={idx === activeIndex}
-          onNavigate={handleNavigate}
-        />
-      }
-       )}
+        return (
+          <PostCard
+            key={item.id}
+            item={item}
+            isActive={idx === activeIndex}
+            onNavigate={handleNavigate}
+          />
+        );
+      })}
 
       <div
         ref={loadMoreRef}

@@ -69,7 +69,7 @@ const ProfileUpload = ({ drawerRef, profilePicture, isProfilePending }) => {
                     : profilePicture
                 }
                 alt="Profile"
-                className="object-cover w-full h-full rounded-full"
+                className="object-cover w-full h-full rounded-full border-2 border-purple"
               />
               <img
                 onClick={() => profileRef.current?.click()}

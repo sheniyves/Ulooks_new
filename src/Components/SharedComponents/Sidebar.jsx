@@ -67,7 +67,7 @@ const Sidebar = ({
           >
             {nav.label === "Profile" ? (
               <Avatar
-                className={`border-1 border-[${profileBorderColor}] rounded-full`}
+                className={`border-2 border-[${profileBorderColor}] rounded-full`}
                 src={data?.profile_picture_url || nav.icon}
                 alt={`${nav.label} icon`}
               />
