@@ -49,6 +49,7 @@ const SettingsCard = () => {
 
   useEffect(() => {
     if (location.state?.openInviteDrawer) {
+      setFetchReferral(true);
       setTimeout(() => {
         inviteNdEarnRef.current?.openDrawer();
       }, 300);

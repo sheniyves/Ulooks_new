@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../../Components/SharedComponents/Sidebar";
 import Navbar from "../../Components/SharedComponents/Navbar";
 import Content from "../../Components/SharedComponents/Content";
@@ -20,16 +20,19 @@ import PauseIcon from "@mui/icons-material/Pause";
 import ReplayIcon from "@mui/icons-material/Replay";
 import { createInspo } from "../../api/inspo";
 import UploadInspo from "../../Components/WebComponents/UploadInspo";
+import { useToast } from "../../../hooks/useToast";
+import Toast from "../../Components/Toast";
 
 const CreatePost = () => {
+  const { showToast, toastMessage, toastRef } = useToast();
   const location = useLocation();
   const audioRef = useRef(null);
+  const navigate = useNavigate();
   const uploadRef = useRef(null);
   const musicSelectorRef = useRef(null);
   const files = location.state?.files || [];
   const [musicLoading, setMusicLoading] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-
   const [previewFiles, setPreviewFiles] = useState([]);
   const [tagDialogOpen, setTagDialogOpen] = useState(false);
   const [selectedMusic, setSelectedMusic] = useState(null);
@@ -67,12 +70,16 @@ const CreatePost = () => {
   const {
     mutate: createPost,
     isPending,
-    isError,
+    isSuccess,
   } = useMutationFn({
     key: ["createPost"],
     fun: (data) => createInspo(data),
     onSuccess: (data) => {
       console.log("Post created successfully:", data);
+      showToast("Post uploaded");
+      setTimeout(() => {
+        navigate("/customerWebApp/inspiration");
+      }, 1000);
     },
     onError: (error) => {
       console.error("Error creating post:", error);
@@ -82,68 +89,51 @@ const CreatePost = () => {
   });
 
   const handlePostSubmit = (data) => {
-    console.log("Form data received:", data);
-    console.log("Selected music:", selectedMusic?.external_id);
-    console.log("Tagged people:", taggedPeople);
-
     const formData = new FormData();
 
-    const hasImages = previewFiles.some((pf) =>
+    const imageFiles = previewFiles.filter((pf) =>
       pf.file.type.startsWith("image/"),
     );
-    const hasVideo = previewFiles.some((pf) =>
+    
+    const videoFiles = previewFiles.filter((pf) =>
       pf.file.type.startsWith("video/"),
     );
 
-    if (hasImages) {
-      const imageFiles = previewFiles.filter((pf) =>
-        pf.file.type.startsWith("image/"),
-      );
-      const fieldName = imageFiles.length > 1 ? "images" : "image";
-      imageFiles.forEach((pf) => formData.append(fieldName, pf.file));
+    if (imageFiles.length === 1) {
+      // Single image — "image"
+      formData.append("image", imageFiles[0].file);
+    } else if (imageFiles.length > 1) {
+      // Multiple images — repeat "images" for each, no index notation
+      imageFiles.forEach((pf) => formData.append("images", pf.file));
     }
 
-    if (hasVideo) {
-      const videoFiles = previewFiles.filter((pf) =>
-        pf.file.type.startsWith("video/"),
-      );
-      const fieldName = videoFiles.length > 1 ? "videos" : "video";
-      videoFiles.forEach((pf) => formData.append(fieldName, pf.file));
+    if (videoFiles.length > 0) {
+      formData.append("video", videoFiles[0].file);
     }
 
     if (data?.caption && data.caption.trim()) {
       formData.append("caption", data.caption.trim());
-      console.log("Caption added:", data.caption);
     }
 
     if (data?.tags?.length > 0) {
+      // comma-separated e.g. "bridal, glam"
       formData.append("tags", data.tags.join(", "));
     }
 
     if (selectedMusic?.external_id) {
       formData.append("music_track_id", selectedMusic.external_id);
+      formData.append("music_track_data", JSON.stringify(selectedMusic));
     }
 
     if (taggedPeople?.length > 0) {
+      // comma-separated user IDs e.g. "12, 45"
       const mentionIds = taggedPeople.map((person) => person.id).join(", ");
       formData.append("mentions", mentionIds);
     }
 
-    const mediaType = hasVideo ? "video" : "image";
+    const mediaType = videoFiles.length > 0 ? "video" : "image";
     formData.append("media_type", mediaType);
 
-    console.log("=== Final FormData contents ===");
-    for (let [key, value] of formData.entries()) {
-      if (value instanceof File) {
-        console.log(`${key}:`, {
-          name: value.name,
-          size: value.size,
-          type: value.type,
-        });
-      } else {
-        console.log(`${key}:`, value);
-      }
-    }
     createPost(formData);
   };
 
@@ -245,6 +235,9 @@ const CreatePost = () => {
   return (
     <div className="mt-0 lg:mt-6 min-h-screen relative">
       <ConatinerWidth>
+        <Toast ref={toastRef} status={isSuccess ? "success" : "error"}>
+          {toastMessage}
+        </Toast>
         <DownloadApp downloadOnAppRef={downloadOnAppRef} />
 
         <div className="ml-0 lg:ml-[310px] mt-0 lg:mt-[5.7rem] bg-[#E7CBFB] sticky top-0 z-10"></div>

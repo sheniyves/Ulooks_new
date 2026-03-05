@@ -94,6 +94,7 @@ const MediaSlider = ({
             initial="enter"
             animate="center"
             exit="exit"
+            //y
             transition={{
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 },
